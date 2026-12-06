@@ -1,0 +1,12 @@
+{
+  "name": "NO지각 Life",
+  "short_name": "NO지각 Life",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFEFD",
+  "theme_color": "#FFFEFD",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NO지각 Life">
+<meta name="theme-color" content="#FFFEFD">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<title>NO지각 Life</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--acc:#1D4ED8;--tint:#EAF0FF;--bg:#FFFEFD;--field:#F8F9FA;--ink:#1F2328;--sub:#5B6168;--mute:#8A9097;--wait:#F5B301;--waitInk:#B7791F;--line:#E8EBEF;
+  --shadow:0 5px 18px rgba(136,123,115,.09);--shadowSm:0 2px 8px rgba(136,123,115,.05);--shadowAcc:0 4px 12px rgba(29,78,216,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:400 16px/1.45 'Pretendard Variable',Pretendard,-apple-system,system-ui,sans-serif;letter-spacing:-0.02em;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none}
+b,strong,h1,h2,h3{font-weight:700}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column}
+.view{display:none;flex-direction:column;gap:20px;flex:1}
+.view.on{display:flex}
+.lbl{font-size:13px;font-weight:700}
+.sub{font-size:13px;color:var(--sub);margin:0}
+.card{background:#fff;border-radius:16px;box-shadow:var(--shadow)}
+.field{height:48px;width:100%;border:0;border-radius:12px;padding:0 16px;font-size:16px;background:var(--field);box-shadow:var(--shadowSm)}
+.field::placeholder{color:var(--mute)}
+.chip{height:32px;padding:0 12px;border-radius:16px;background:var(--field);font-size:13px;white-space:nowrap}
+.chip.on{background:var(--tint);color:var(--acc);font-weight:700}
+.pill{height:56px;width:100%;border-radius:28px;background:var(--acc);color:#fff;font-size:16px;font-weight:700;box-shadow:var(--shadowAcc)}
+.pill:disabled{opacity:.6}
+.pill.ghost{background:#fff;color:var(--ink);box-shadow:var(--shadow);height:52px}
+.row{display:flex;gap:8px}
+.back{width:36px;height:36px;border-radius:18px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;flex:none}
+.top{display:flex;align-items:center;gap:10px}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--tint);color:var(--acc);font-size:12px;font-weight:700;white-space:nowrap}
+.note{font-size:12px;color:var(--mute);text-align:center;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.hd h1{margin:0;font-size:26px;line-height:1.2}
+.favs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 20px;scrollbar-width:none}
+.favs::-webkit-scrollbar{display:none}
+.fav{flex:0 0 236px;scroll-snap-align:start;padding:14px;display:flex;flex-direction:column;gap:4px;position:relative}
+.fav .t{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;padding-right:24px}
+.fav .times{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fav .del{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:16px;color:var(--sub);font-size:18px}
+.addfav{flex:0 0 76px;border-radius:16px;background:var(--field);font-size:13px;font-weight:700;color:var(--sub);scroll-snap-align:start}
+.fwrap{position:relative}
+.sugg{position:absolute;left:0;right:0;top:52px;z-index:5;padding:6px;display:none}
+.sugg.on{display:block}
+.sugg button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px}
+.sugg button:active,.sugg button:focus-visible{background:var(--field)}
+.sugg b{display:block;font-size:15px}
+.sugg span{font-size:12px;color:var(--sub)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--field)}
+.seg button{height:40px;border-radius:10px;font-size:15px;color:var(--sub)}
+.seg button.on{background:var(--tint);color:var(--acc);font-weight:700}
+.setbtn{height:52px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.setbtn span:last-child{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.err{font-size:13px;color:#C53030;margin:0;display:none}
+</style>
+<section id="v-input" class="view on" aria-label="입력">
+  <div class="hd">
+    <h1>⏰ NO지각 Life 🚌</h1>
+    <p class="sub" style="font-size:14px;margin-top:4px">도착 시간만 정하면, 언제 나가야 하는지 알려드려요</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="lbl">자주 가는 길</span>
+      <button id="editFav" style="color:var(--acc);font-size:13px;font-weight:700;height:32px">편집</button>
+    </div>
+    <div class="favs" id="favs"></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px;margin-top:-12px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label class="lbl" for="from">출발지</label>
+      <div class="row">
+        <div class="fwrap" style="flex:1"><input class="field" id="from" placeholder="출발지 검색" autocomplete="off"><div class="sugg card" id="sg-from"></div></div>
+        <button id="here" class="card" aria-label="현재 위치로 설정" style="width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6168" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </button>
+        <button id="swap" class="card" aria-label="출발지·도착지 바꾸기" style="width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6168" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
+        </button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label class="lbl" for="to">도착지</label>
+      <div class="fwrap"><input class="field" id="to" placeholder="장소, 주소 검색" autocomplete="off"><div class="sugg card" id="sg-to"></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label class="lbl" for="time">이 시간까지 도착해야 해요</label>
+      <div class="row">
+        <input class="field" id="date" type="date" aria-label="날짜">
+        <input class="field" id="time" type="time" style="width:120px;flex:none;font-weight:700">
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="lbl" id="spdLbl">내 걸음 속도</span>
+    <div class="seg" id="speed" role="group" aria-labelledby="spdLbl">
+      <button data-v="slow">느림</button><button data-v="normal">보통</button><button data-v="fast">빠름</button>
+    </div>
+    <p class="sub" id="spdNote" style="font-size:12px"></p>
+  </div>
+
+  <button class="setbtn card" id="openSet"><span style="font-size:14px;font-weight:700">계산 설정</span><span id="setSum"></span></button>
+  <p class="err" id="err" role="alert"></p>
+  <button class="pill" id="calc" style="margin-top:auto">출발 시각 계산하기</button>
+  <p class="note" id="modeNote"></p>
+</section>
+
+<style>
+.big{padding:22px 20px;display:flex;flex-direction:column;gap:4px}
+.big p{margin:0}
+.dep{font-size:clamp(40px,12vw,46px);font-weight:700;line-height:1.1;white-space:nowrap}
+.dep small{font-size:22px}
+.bar{display:flex;height:10px;gap:3px}
+.bar div{border-radius:5px}
+.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;color:var(--sub)}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg i{width:10px;height:10px;border-radius:5px;flex:none}
+.rt{text-align:left;width:100%;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.rt.on{box-shadow:var(--shadow),inset 0 0 0 1.5px var(--acc)}
+.rt .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rt .h b{font-size:16px}
+.warn{background:#FFF4F2;color:#9B2C1C;border-radius:12px;padding:12px 14px;font-size:14px}
+</style>
+<section id="v-result" class="view" aria-label="결과">
+  <div class="top">
+    <button class="back" data-go="input" aria-label="뒤로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2328" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <p class="sub" id="rSum" style="font-size:14px"></p>
+  </div>
+  <div id="rWarn"></div>
+  <div class="big card">
+    <span class="tag" style="align-self:flex-start">늦지 않으려면</span>
+    <p class="dep" id="rDep"></p>
+    <p class="sub" id="rCmp" style="font-size:14px"></p>
+  </div>
+  <div class="card" style="padding:18px 16px;display:flex;flex-direction:column;gap:12px">
+    <span class="lbl">시간 구성</span>
+    <div class="bar" id="rBar" aria-hidden="true"></div>
+    <div class="leg" id="rLeg"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <span class="lbl">경로 (늦게 출발해도 되는 순)</span>
+    <div id="rList" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+  <p class="note" id="rNote"></p>
+</section>
+
+<style>
+.tl{padding:18px 16px 10px}
+.st{display:flex;gap:12px;min-height:52px}
+.st .t{width:42px;flex:none;font-size:13px;font-weight:700;padding-top:1px}
+.st .dot{width:12px;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.st .dot i{width:10px;height:10px;border-radius:5px;margin-top:5px}
+.st .dot s{flex:1;width:2px;border-radius:1px;background:var(--line);text-decoration:none}
+.st:last-child .dot s{display:none}
+.st .tx{flex:1;display:flex;flex-direction:column;gap:2px;padding-bottom:10px}
+.st .tx b{font-size:14px}
+.st .d{font-size:13px;color:var(--sub);white-space:nowrap;padding-top:1px}
+.st .d.w{color:var(--waitInk);font-weight:700}
+.foot{height:56px;border-radius:28px;background:var(--tint);color:var(--acc);padding:0 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+</style>
+<section id="v-detail" class="view" aria-label="경로 상세">
+  <div class="top">
+    <button class="back" data-go="result" aria-label="뒤로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2328" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="dTitle" style="margin:0;font-size:18px"></h2>
+  </div>
+  <div class="tl card" id="dTl"></div>
+  <div class="foot"><span style="font-size:14px">최악의 경우에도 도착</span><span id="dArr" style="font-size:18px;white-space:nowrap"></span></div>
+  <button class="pill ghost" id="pin"></button>
+  <a id="kakaoLink" class="note" style="color:var(--acc);text-decoration:none;display:none" href="#" target="_blank" rel="noopener">카카오맵에서 열기 ›</a>
+</section>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(31,35,40,.35);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.scrim.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:14px;max-height:90dvh;overflow:auto}
+.sheet h3{margin:0;font-size:18px}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;min-height:44px}
+.tg input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;display:none;z-index:10;max-width:90vw}
+</style>
+<div class="scrim" id="setSheet"><div class="sheet" role="dialog" aria-label="계산 설정">
+  <h3>계산 설정</h3>
+  <label class="tg"><span><b>배차 대기 최대치 포함</b><br><span class="sub">버스·지하철을 막 놓친 경우까지 계산</span></span><input type="checkbox" id="oWait"></label>
+  <label class="tg"><span><b>환승 이동 시간 포함</b><br><span class="sub">승강장·정류장 사이를 걷는 시간</span></span><input type="checkbox" id="oTr"></label>
+  <div class="tg"><b>추가 여유</b><div class="row" id="oBuf"></div></div>
+  <button class="pill" data-close>확인</button>
+</div></div>
+
+<div class="scrim" id="favSheet"><div class="sheet" role="dialog" aria-label="자주 가는 길 추가">
+  <h3>자주 가는 길 추가</h3>
+  <label class="lbl" for="fName">이름</label><input class="field" id="fName" placeholder="예: 집 → 학교">
+  <label class="lbl" for="fTimes">자주 쓰는 도착 시간 (쉼표로 구분)</label><input class="field" id="fTimes" placeholder="09:00, 10:30">
+  <p class="sub" id="fInfo"></p>
+  <div class="row"><button class="pill ghost" data-close>취소</button><button class="pill" id="fSave" style="height:52px">저장</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

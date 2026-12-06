@@ -24,7 +24,9 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none}
 b,strong,h1,h2,h3{font-weight:700}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.app{max-width:480px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 48px) 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column}
+/* 홈 화면 앱: 상태바·다이내믹 아일랜드 아래 블러 영역을 피해서 여유 있게 */
+@media (display-mode: standalone){.app{padding-top:calc(max(env(safe-area-inset-top), 54px) + 28px)}}
 .view{display:none;flex-direction:column;gap:20px;flex:1}
 .view.on{display:flex}
 .lbl{font-size:13px;font-weight:700}

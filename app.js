@@ -95,13 +95,13 @@ function plan(route) {
   const sp = SPEED[S.speed].m;
   const steps = route.steps;
   const isRide = (s) => s.type === 'BUS' || s.type === 'SUBWAY';
-  let walk = 0, wait = 0, ride = 0;
+  let walk = 0, wait = 0, ride = 0, baseSum = 0;
   const out = steps.map((s, i) => {
     if (isRide(s)) {
       const r = Math.max(1, Math.ceil(s.time / 60));
       const { iv, real } = ivOf(s);
       const w = S.o.wait ? iv : 0;
-      wait += w; ride += r;
+      wait += w; ride += r; baseSum += r;
       return { k: 'ride', mode: s.type === 'SUBWAY' ? '지하철' : '버스', line: lineOf(s), min: r, iv, real, wait: w, stops: s.stops };
     }
     const xfer = steps.slice(0, i).some(isRide) && steps.slice(i + 1).some(isRide);
@@ -109,10 +109,11 @@ function plan(route) {
     const to = next?.stops?.[0] || (i === steps.length - 1 ? '도착지' : '다음 정류장');
     const mins = xfer && !S.o.tr ? 0 : Math.max(s.distance > 0 ? 1 : 0, Math.ceil(s.distance / sp));
     walk += mins;
-    return { k: xfer ? 'xfer' : 'walk', m: s.distance, mins, to };
+    baseSum += Math.ceil(s.distance / BASE);
+    return { k: xfer ? 'xfer' : 'walk', m: s.distance, mins, to, est: !!s.est };
   });
   const worst = walk + wait + ride + S.o.buf;
-  const best = Math.ceil(route.totalTime / 60);
+  const best = Math.max(Math.ceil(route.totalTime / 60), baseSum);
   const arr = arrivalDate();
   const sig = out.filter((s) => s.k === 'ride').map((s) => s.line).join(' > ');
   return { steps: out, worst, best, walk, wait, ride, buf: S.o.buf, arr, dep: addMin(arr, -worst), transfers: route.transfers ?? Math.max(0, out.filter((s) => s.k === 'ride').length - 1), sig };
@@ -197,7 +198,7 @@ function renderDetail() {
       row(hm(t), '#1D4ED8', `${s.mode} ${s.line} 탑승`, `${s.stops?.[0] || ''}${n ? ` → ${s.stops[s.stops.length - 1]} (${n}개 ${s.mode === '지하철' ? '역' : '정류장'})` : ''}`, s.min + '분');
       t = addMin(t, s.min);
     } else if (s.mins) {
-      row(hm(t), '#8A9097', (s.k === 'xfer' ? '환승 이동 → ' : '도보 → ') + s.to, `${s.m}m · 걸음 ${SPEED[S.speed].t} 기준`, s.mins + '분');
+      row(hm(t), '#8A9097', (s.k === 'xfer' ? '환승 이동 → ' : '도보 → ') + s.to, `${s.m}m${s.est ? '(추정)' : ''} · 걸음 ${SPEED[S.speed].t} 기준`, s.mins + '분');
       t = addMin(t, s.mins);
     }
   }
